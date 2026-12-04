@@ -1,0 +1,74 @@
+
+# ==========================================
+# Java / Spring Boot / Maven
+# ==========================================
+target/
+*.class
+*.jar
+*.war
+*.ear
+*.log
+
+# ==========================================
+# IntelliJ IDEA
+# ==========================================
+.idea/
+*.iml
+*.iws
+*.ipr
+out/
+
+# ==========================================
+# React / Node.js / Vite
+# ==========================================
+node_modules/
+dist/
+build/
+coverage/
+.vite/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# ==========================================
+# VS Code
+# ==========================================
+.vscode/
+
+# ==========================================
+# Environment variables and secrets
+# ==========================================
+.env
+.env.*
+!.env.example
+
+application-local.properties
+application-local.yml
+application-local.yaml
+
+application-secrets.properties
+application-secrets.yml
+
+client_secret*.json
+credentials.json
+*.pem
+*.key
+*.p12
+*.jks
+
+# ==========================================
+# Operating system / temporary files
+# ==========================================
+.DS_Store
+Thumbs.db
+*.swp
+*.swo
+*~
+*.tmp
+
+# ==========================================
+# Runtime uploads and database backups
+# ==========================================
+uploads/
+*.dump
+*.backup
