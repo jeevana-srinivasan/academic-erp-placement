@@ -77,10 +77,81 @@ Other Academic ERP use cases are outside the project scope.
    - Google OAuth and role-based access control.
    - Knowledge of application implementation.
 
-## Project Status
+## Backend Setup
 
-Currently under development.
+The backend is a Maven-based Spring Boot application using Java 17, Spring MVC, Spring Data JPA, PostgreSQL and Spring Security.
 
-Detailed installation, configuration and execution
-instructions will be added as implementation progresses.
+### Prerequisites
+
+- Java 17
+- PostgreSQL
+- Configured project database
+- Bash-compatible local `.env` file
+- Lombok annotation processing enabled in the IDE.
+
+### Database Initialization
+
+The database schema is managed explicitly using the SQL scripts in the `database/` directory.
+
+Execute these scripts in order on a newly created, empty project database:
+
+1. `database/create_tables.sql`
+2. `database/alter_tables.sql`
+3. `database/insert_data.sql`
+
+The verification scripts are available for checking schema integrity and initial seed data.
+
+Hibernate uses `ddl-auto=validate` and does not automatically create or modify the database schema.
+
+### Environment Configuration
+
+Create a local `.env` file using the database configuration documented in `.env.example`.
+
+Actual credentials must not be committed to version control.
+
+### Run the Backend
+
+From the repository root:
+
+```bash
+set -a
+source .env
+set +a
+
+cd backend
+chmod +x mvnw
+./mvnw spring-boot:run
+```
+
+The backend runs at `http://localhost:8080`.
+
+### Verify Backend Health
+
+```bash
+curl -i http://localhost:8080/api/health
+```
+
+Expected response:
+
+```json
+{
+    "status": "UP",
+    "database": "CONNECTED"
+}
+```
+
+### Build and Test
+
+With the required database environment variables exported, execute from the backend directory:
+
+```bash
+./mvnw clean test
+./mvnw clean package
+```
+
+### Current Security Configuration
+
+During initial backend development, only `/api/health` is publicly accessible. Other endpoints are denied by the preliminary security configuration.
+
+Google OAuth authentication, application-issued JWT authentication and role-based authorization will be implemented in the dedicated security development phase.
 
