@@ -155,3 +155,91 @@ During initial backend development, only `/api/health` is publicly accessible. O
 
 Google OAuth authentication, application-issued JWT authentication and role-based authorization will be implemented in the dedicated security development phase.
 
+## Backend Functionality
+
+The backend currently implements the Academic ERP Placement Student Selection use case, including:
+
+- Placement offer summaries and detailed academic restrictions.
+- Academic eligibility evaluation.
+- Eligible student and applicant views.
+- Student search and filtering.
+- Transactional student selection.
+- Pessimistic locking and concurrent selection protection.
+- Automatic updates to other pending applications.
+- PDF CV retrieval.
+- Request validation and standardized exception handling.
+- REST controllers and automated HTTP integration tests.
+
+See [API Reference](docs/ApiReference.md) for the REST API contract.
+
+## Synthetic CV Documents
+
+The repository contains synthetic demonstration CVs in `backend/demo-cvs/`.
+
+After creating and populating either database, execute:
+
+```bash
+psql -X \
+    -h localhost \
+    -U placement_user \
+    -d academic_erp_placement \
+    -W \
+    -v ON_ERROR_STOP=1 \
+    --single-transaction \
+    -f database/attach_demo_cv.sql
+```
+
+The same script must also be executed against `academic_erp_placement_test` when initializing the test database.
+
+The CV files can optionally be regenerated using `scripts/generate_demo_cvs.py` with Python and ReportLab installed.
+
+Only synthetic demonstration CVs are committed to this repository. Real student CVs must not be committed.
+
+## Automated Testing
+
+Create a separate PostgreSQL database:
+
+```sql
+CREATE DATABASE academic_erp_placement_test
+OWNER placement_user;
+```
+
+Initialize the test database using the following SQL scripts in order:
+
+1. `database/create_tables.sql`
+2. `database/alter_tables.sql`
+3. `database/insert_data.sql`
+4. `database/attach_demo_cv.sql`
+
+Use `database/verify_seed_data.sql` to verify initialization.
+
+Spring integration tests use the test profile and the isolated test database.
+
+To run the complete test suite from the repository root:
+
+```bash
+set -a
+source .env
+set +a
+
+cd backend
+
+./mvnw clean test
+```
+
+To build the backend:
+
+```bash
+./mvnw clean package
+```
+
+The test database must retain the expected synthetic fixture records. Do not enable parallel execution of independent integration test classes using the shared fixture database.
+
+## Current Security Status
+
+The placement business APIs are implemented.
+
+The normal application retains its preliminary security configuration. Full Google OAuth, JWT authentication and employee role-based authorization are the next implementation milestone.
+
+MockMvc HTTP integration tests use a restricted test-only security configuration that is not included in the production artifact.
+

@@ -1,0 +1,62 @@
+
+package com.academicerp.placement.enums;
+
+public enum ErrorCode {
+
+    // Request validation
+    VALIDATION_FAILED,
+    INVALID_REQUEST,
+    INVALID_FILTER,
+    MALFORMED_REQUEST,
+
+    // Missing resources
+    PLACEMENT_NOT_FOUND,
+    STUDENT_NOT_FOUND,
+    EMPLOYEE_NOT_FOUND,
+    DOMAIN_NOT_FOUND,
+    SPECIALISATION_NOT_FOUND,
+    APPLICATION_NOT_FOUND,
+    CV_NOT_FOUND,
+    RESOURCE_NOT_FOUND,
+
+    // Academic eligibility
+    STUDENT_INELIGIBLE,
+
+    // Selection conflicts
+    STUDENT_NOT_APPLIED,
+    STUDENT_ALREADY_SELECTED,
+    STUDENT_ALREADY_PLACED,
+    INVALID_APPLICATION_STATUS,
+    PLACEMENT_INTAKE_FULL,
+    SELECTION_CONFLICT,
+
+    // Authentication and authorization
+    AUTHENTICATION_REQUIRED,
+    INVALID_TOKEN,
+    TOKEN_EXPIRED,
+    TOKEN_REVOKED,
+    ACCESS_DENIED,
+    EMPLOYEE_DISABLED,
+    UNAUTHORIZED_DEPARTMENT,
+    CSRF_INVALID,
+
+    // Employee administration
+    CANNOT_DISABLE_SELF,
+    LAST_ACTIVE_ADMIN,
+    INVALID_EMPLOYEE_ACCESS,
+
+    // HTTP errors
+    METHOD_NOT_ALLOWED,
+    UNSUPPORTED_MEDIA_TYPE,
+
+    // Database errors
+    DATA_INTEGRITY_CONFLICT,
+    DATABASE_UNAVAILABLE,
+    FILE_STORAGE_UNAVAILABLE,
+    CONCURRENT_OPERATION_FAILED,
+
+    // Unexpected errors
+    INTERNAL_SERVER_ERROR
+
+}
+

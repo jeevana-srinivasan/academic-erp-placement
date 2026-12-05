@@ -5,6 +5,7 @@ import com.academicerp.placement.dto.request.*;
 import com.academicerp.placement.dto.response.*;
 import com.academicerp.placement.enums.ApplicationStatusFilter;
 import com.academicerp.placement.enums.Role;
+import org.springframework.test.context.ActiveProfiles;
 
 import org.junit.jupiter.api.Test;
 
@@ -19,6 +20,7 @@ import java.math.BigDecimal;
 import static org.junit.jupiter.api.Assertions.*;
 
 @SpringBootTest
+@ActiveProfiles("test")
 class DtoSerializationTests {
 
     @Autowired

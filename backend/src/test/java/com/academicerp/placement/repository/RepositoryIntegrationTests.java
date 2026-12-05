@@ -4,6 +4,7 @@ package com.academicerp.placement.repository;
 import com.academicerp.placement.entity.*;
 import com.academicerp.placement.enums.ApplicationStatus;
 import com.academicerp.placement.enums.Role;
+import org.springframework.test.context.ActiveProfiles;
 
 import org.junit.jupiter.api.Test;
 
@@ -18,6 +19,7 @@ import java.util.Optional;
 import static org.junit.jupiter.api.Assertions.*;
 
 @SpringBootTest
+@ActiveProfiles("test")
 @Transactional(readOnly = true)
 class RepositoryIntegrationTests {
 
