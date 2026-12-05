@@ -1,0 +1,198 @@
+@startuml
+
+title Academic ERP - Placement Student Selection\nLogical Relational Schema
+
+hide circle
+hide methods
+
+skinparam shadowing false
+skinparam linetype polyline
+skinparam nodesep 70
+skinparam ranksep 80
+skinparam classAttributeIconSize 0
+skinparam backgroundColor white
+skinparam classBackgroundColor #F8FAFC
+skinparam classBorderColor #64748B
+skinparam classHeaderBackgroundColor #E2E8F0
+skinparam ArrowColor #64748B
+skinparam classFontSize 14
+skinparam classAttributeFontSize 12
+skinparam ArrowFontSize 11
+
+class "departments" as departments {
+    department_id : BIGINT [PK]
+    --
+    name : VARCHAR(100) [NN, UQ]
+    capacity : INTEGER [NN]
+}
+
+class "employees" as employees {
+    employee_id : BIGINT [PK]
+    --
+    first_name : VARCHAR(100) [NN]
+    last_name : VARCHAR(100)
+    email : VARCHAR(254) [NN, UQ]
+    title : VARCHAR(100)
+    photograph_path : TEXT
+    department : BIGINT [FK, NN]
+    --
+    role : VARCHAR(20) [NN]
+    access_enabled : BOOLEAN [NN]
+    google_subject : VARCHAR(255) [UQ]
+    token_version : INTEGER [NN]
+}
+
+class "domains" as domains {
+    domain_id : BIGINT [PK]
+    --
+    program : VARCHAR(100) [NN]
+    batch : INTEGER [NN]
+    capacity : INTEGER [NN]
+    qualification : TEXT
+}
+
+class "specialisation" as specialisation {
+    specialisation_id : BIGINT [PK]
+    --
+    code : VARCHAR(30) [NN, UQ]
+    name : VARCHAR(100) [NN]
+    description : TEXT
+    year : INTEGER [NN]
+    credits_required : INTEGER [NN]
+}
+
+class "organisations" as organisations {
+    id : BIGINT [PK]
+    --
+    name : VARCHAR(150) [NN]
+    address : TEXT
+}
+
+class "placement" as placement {
+    id : BIGINT [PK]
+    --
+    organisation : BIGINT [FK, NN]
+    profile : VARCHAR(150) [NN]
+    description : TEXT
+    intake : INTEGER [NN]
+    minimum_grade : NUMERIC(4,2)
+}
+
+class "students" as students {
+    student_id : BIGINT [PK]
+    --
+    roll_number : VARCHAR(30) [NN, UQ]
+    first_name : VARCHAR(100) [NN]
+    last_name : VARCHAR(100)
+    email : VARCHAR(254) [NN, UQ]
+    photograph_path : TEXT
+    cgpa : NUMERIC(4,2)
+    total_credits : INTEGER [NN]
+    graduation_year : INTEGER [NN]
+    domain : BIGINT [FK, NN]
+    specialisation : BIGINT [FK]
+    placement_id : BIGINT [FK]
+}
+
+class "placement_filter" as placement_filter {
+    id : BIGINT [PK]
+    --
+    placement_id : BIGINT [FK, NN]
+    specialisation : BIGINT [FK]
+    domain : BIGINT [FK]
+}
+
+class "placement_student" as placement_student {
+    id : BIGINT [PK]
+    --
+    placement_id : BIGINT [FK, NN]
+    student_id : BIGINT [FK, NN]
+    cv_application : TEXT
+    about : TEXT
+    acceptance : VARCHAR(20) [NN]
+    comments : TEXT
+    date : DATE [NN]
+}
+
+' ==========================================
+' Foreign Key Relationships
+' ==========================================
+
+departments "1" -- "0..*" employees
+
+domains "1" -- "0..*" students
+
+specialisation "0..1" -- "0..*" students
+
+organisations "1" -- "0..*" placement
+
+placement "0..1" -- "0..*" students : final placement
+
+placement "1" -- "0..*" placement_filter
+
+domains "0..1" -- "0..*" placement_filter
+
+specialisation "0..1" -- "0..*" placement_filter
+
+students "1" -- "0..*" placement_student
+
+placement "1" -- "0..*" placement_student
+
+' ==========================================
+' Additional Constraints
+' ==========================================
+
+note right of employees
+    role: ADMIN or USER
+    access_enabled: DEFAULT FALSE
+    token_version: DEFAULT 0
+    token_version >= 0
+    Email uniqueness is case-insensitive
+end note
+
+note bottom of domains
+    UNIQUE(program, batch)
+    capacity > 0
+end note
+
+note right of placement
+    intake > 0
+    minimum_grade: 0 to 10 or NULL
+end note
+
+note left of students
+    cgpa: 0 to 10 or NULL
+    total_credits >= 0
+    Email uniqueness is case-insensitive
+end note
+
+note bottom of placement_filter
+    Exactly one of domain and
+    specialisation must be non-NULL.
+
+    UNIQUE(placement_id, domain)
+    UNIQUE(placement_id, specialisation)
+end note
+
+note bottom of placement_student
+    UNIQUE(placement_id, student_id)
+
+    acceptance:
+    APPLIED, SELECTED, NOT_SELECTED
+
+    Partial unique index on student_id
+    where acceptance = SELECTED
+end note
+
+legend bottom
+    PK = Primary Key
+    FK = Foreign Key
+    UQ = Unique
+    NN = NOT NULL
+    All primary keys are identity columns.
+    All foreign keys use ON DELETE RESTRICT.
+endlegend
+
+@enduml
+
+

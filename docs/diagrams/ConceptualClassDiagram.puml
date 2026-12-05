@@ -1,0 +1,159 @@
+
+@startuml
+
+title Academic ERP - Placement Student Selection\nConceptual Class Diagram
+
+skinparam classAttributeIconSize 0
+skinparam shadowing false
+skinparam linetype polyline
+skinparam nodesep 70
+skinparam ranksep 80
+skinparam classFontSize 14
+skinparam classAttributeFontSize 12
+skinparam ArrowFontSize 11
+skinparam backgroundColor white
+skinparam classBackgroundColor #F8FAFC
+skinparam classBorderColor #64748B
+skinparam classHeaderBackgroundColor #E2E8F0
+skinparam ArrowColor #64748B
+
+hide methods
+hide circle
+
+class Department {
+    departmentId : Long
+    name : String
+    capacity : Integer
+}
+
+class Employee {
+    employeeId : Long
+    firstName : String
+    lastName : String
+    email : String
+    title : String
+    photographPath : String
+    --
+    role : Role
+    accessEnabled : Boolean
+    googleSubject : String
+    tokenVersion : Integer
+}
+
+class Domain {
+    domainId : Long
+    program : String
+    batch : Integer
+    capacity : Integer
+    qualification : String
+}
+
+class Specialisation {
+    specialisationId : Long
+    code : String
+    name : String
+    description : String
+    year : Integer
+    creditsRequired : Integer
+}
+
+class Student {
+    studentId : Long
+    rollNumber : String
+    firstName : String
+    lastName : String
+    email : String
+    photographPath : String
+    cgpa : BigDecimal
+    totalCredits : Integer
+    graduationYear : Integer
+}
+
+class Organisation {
+    id : Long
+    name : String
+    address : String
+}
+
+class Placement {
+    id : Long
+    profile : String
+    description : String
+    intake : Integer
+    minimumGrade : BigDecimal
+}
+
+class PlacementFilter {
+    id : Long
+}
+
+class PlacementStudent {
+    id : Long
+    cvApplication : String
+    about : String
+    acceptance : ApplicationStatus
+    comments : String
+    date : LocalDate
+}
+
+enum Role {
+    ADMIN
+    USER
+}
+
+enum ApplicationStatus {
+    APPLIED
+    SELECTED
+    NOT_SELECTED
+}
+
+Department "1" -- "0..*" Employee : employs
+
+Domain "1" -- "0..*" Student : includes
+
+Specialisation "0..1" -- "0..*" Student : assigned to
+
+Organisation "1" -- "0..*" Placement : offers
+
+Placement "1" -- "0..*" PlacementFilter : defines
+
+Domain "0..1" -- "0..*" PlacementFilter : domain criterion
+
+Specialisation "0..1" -- "0..*" PlacementFilter : specialisation criterion
+
+Student "1" -- "0..*" PlacementStudent : submits
+
+Placement "1" -- "0..*" PlacementStudent : receives
+
+Placement "0..1" -- "0..*" Student : final placement
+
+Employee ..> Role
+
+PlacementStudent ..> ApplicationStatus
+
+note right of Employee
+    Authentication extensions:
+    - role
+    - accessEnabled
+    - googleSubject
+    - tokenVersion
+end note
+
+note bottom of PlacementFilter
+    {XOR}
+    Exactly one association:
+    Domain or Specialisation
+end note
+
+note bottom of Placement
+    intake > 0
+    minimumGrade is optional
+end note
+
+note bottom of PlacementStudent
+    One application per student-offer pair.
+    At most one SELECTED application
+    per student.
+end note
+
+@enduml
