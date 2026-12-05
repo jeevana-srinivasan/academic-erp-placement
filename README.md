@@ -23,6 +23,8 @@ criteria, and select students for placement offers.
 
 - Google OAuth login.
 - Admin and Normal User roles.
+- JWT-based API authentication and role-based authorization.
+- Token expiration and revocation.
 - Outreach Department authorization.
 - View organisation placement offers.
 - View eligible students and applicants.
@@ -39,7 +41,7 @@ criteria, and select students for placement offers.
 | Backend | Spring Boot, Java 17 |
 | Database | PostgreSQL |
 | ORM | Spring Data JPA, Hibernate |
-| Authentication | Google OAuth 2.0, Spring Security |
+| Authentication | Google OAuth 2.0, JWT, Spring Security |
 | Build Tools | Maven, npm |
 | Version Control | Git, GitHub |
 | Backend IDE | IntelliJ IDEA |
