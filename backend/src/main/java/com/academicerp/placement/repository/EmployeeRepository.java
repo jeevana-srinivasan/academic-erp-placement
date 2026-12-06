@@ -40,4 +40,25 @@ public interface EmployeeRepository
             @Param("employeeId") Long employeeId
     );
 
+    @Lock(LockModeType.PESSIMISTIC_WRITE)
+    @Query("""
+       SELECT e
+       FROM Employee e
+       WHERE e.email = :email
+       """)
+    Optional<Employee> findByEmailForUpdate(
+            @Param("email") String email
+    );
+
+    @Lock(LockModeType.PESSIMISTIC_WRITE)
+    @Query("""
+       SELECT e
+       FROM Employee e
+       WHERE e.role = :role
+       ORDER BY e.employeeId ASC
+       """)
+    List<Employee> findAllByRoleForUpdate(
+            @Param("role") Role role
+    );
+
 }

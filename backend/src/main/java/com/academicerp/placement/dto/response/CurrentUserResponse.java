@@ -34,5 +34,7 @@ public class CurrentUserResponse {
 
     private Role role;
 
+    private boolean accessEnabled;
+
 }
 

@@ -123,13 +123,89 @@ Application-level errors use a standardized ErrorResponse DTO.
 }
 ```
 
-## 9. Authentication Status
+## Authentication and Authorization
 
-The placement business APIs are implemented and tested using MockMvc with a restricted test-only security configuration.
+The application uses Google OpenID Connect authentication followed by application-specific JWT authentication.
 
-The normal application retains its preliminary security configuration and does not expose placement data publicly.
+The JWT is stored in an HttpOnly ACCESS_TOKEN cookie.
 
-Google OAuth, application JWT authentication, employee access checks, role-based authorization and production security error handlers will be implemented in Phase 7.
+### Google Login
+
+| Method | Endpoint | Description |
+|---|---|---|
+| GET | `/oauth2/authorization/google` | Initiate Google authentication |
+| GET | `/login/oauth2/code/google` | Process Google authorization callback |
+
+Successful authentication redirects the browser to the frontend placement page.
+
+Failed authentication redirects the browser to the login page with a controlled error identifier.
+
+### Authentication APIs
+
+| Method | Endpoint | Access |
+|---|---|---|
+| GET | `/api/auth/me` | ADMIN or USER |
+| GET | `/api/auth/csrf` | ADMIN or USER |
+| POST | `/api/auth/logout` | ADMIN or USER |
+
+The current-user endpoint returns authenticated employee information, including role and department.
+
+The CSRF endpoint returns the expected header name, parameter name and masked CSRF token.
+
+Logout revokes the employee's previously issued application JWTs and clears authentication and CSRF cookies.
+
+### Admin APIs
+
+| Method | Endpoint | Description |
+|---|---|---|
+| GET | `/api/admin/employees` | Retrieve all employee access records |
+| PATCH | `/api/admin/employees/{employeeId}/access` | Enable or disable employee access |
+
+Both endpoints require the ADMIN role.
+
+Example employee access request:
+
+```json
+{
+    "enabled": false
+}
+```
+
+An actual access-state change increments the employee's token version, invalidating previously issued application JWTs.
+
+### CSRF Requirements
+
+Before making a modifying request, the frontend retrieves a CSRF token from:
+
+`GET /api/auth/csrf`
+
+The frontend submits the returned token through the specified HTTP header.
+
+CSRF protection applies to:
+
+- POST /api/placements/{placementId}/select
+- POST /api/auth/logout
+- PATCH /api/admin/employees/{employeeId}/access
+
+### Security Error Codes
+
+| Error code | HTTP status |
+|---|---|
+| AUTHENTICATION_REQUIRED | 401 |
+| INVALID_TOKEN | 401 |
+| TOKEN_REVOKED | 401 |
+| EMPLOYEE_DISABLED | 403 |
+| UNAUTHORIZED_DEPARTMENT | 403 |
+| ACCESS_DENIED | 403 |
+| CSRF_INVALID | 403 |
+| EMPLOYEE_NOT_FOUND | 404 |
+| CANNOT_DISABLE_SELF | 409 |
+| LAST_ACTIVE_ADMIN | 409 |
+| INVALID_EMPLOYEE_ACCESS | 409 |
+
+Expired tokens currently use the INVALID_TOKEN response code.
+
+See [Security Design](SecurityDesign.md) for the detailed authentication and authorization architecture.
 
 ## 10. Testing
 

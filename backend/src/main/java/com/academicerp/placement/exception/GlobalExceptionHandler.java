@@ -37,6 +37,7 @@ import org.springframework.web.servlet.resource.NoResourceFoundException;
 
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.security.core.AuthenticationException;
+import com.academicerp.placement.security.EmployeeSecurityException;
 
 import java.time.Instant;
 import java.util.LinkedHashMap;
@@ -442,6 +443,28 @@ public class GlobalExceptionHandler {
                 ErrorCode.INTERNAL_SERVER_ERROR,
                 "An unexpected error occurred",
                 request,
+                null
+        );
+    }
+
+    @ExceptionHandler(EmployeeSecurityException.class)
+    public ResponseEntity<ErrorResponse> handleEmployeeSecurityException(
+            EmployeeSecurityException exception,
+            HttpServletRequest request
+    ) {
+
+        return buildResponse(
+
+                HttpStatusCode.valueOf(
+                        exception.getStatus()
+                ),
+
+                exception.getErrorCode(),
+
+                exception.getMessage(),
+
+                request,
+
                 null
         );
     }

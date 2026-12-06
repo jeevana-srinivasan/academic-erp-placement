@@ -149,11 +149,86 @@ With the required database environment variables exported, execute from the back
 ./mvnw clean package
 ```
 
-### Current Security Configuration
+## Authentication and Security
 
-During initial backend development, only `/api/health` is publicly accessible. Other endpoints are denied by the preliminary security configuration.
+The backend implements Google OpenID Connect authentication, application-specific JWT authentication, role-based access control, CSRF protection and employee token revocation.
 
-Google OAuth authentication, application-issued JWT authentication and role-based authorization will be implemented in the dedicated security development phase.
+Two application roles are supported:
+
+- ADMIN: placement selection and employee access management.
+- USER: authorized Outreach employee with placement selection access.
+
+### Google OAuth Setup
+
+1. Create a Google Cloud project.
+2. Configure the Google Auth Platform.
+3. Configure the OAuth audience and test users as required.
+4. Request the openid, email and profile scopes.
+5. Create a Web application OAuth client.
+6. Register the authorized redirect URI:
+
+   `http://localhost:8080/login/oauth2/code/google`
+
+7. Configure GOOGLE_CLIENT_ID and GOOGLE_CLIENT_SECRET in the local .env file.
+8. Generate a random JWT signing secret using OpenSSL.
+9. Configure two distinct authorized Google email addresses for the demonstration Admin and Outreach employee records.
+
+Do not replace the synthetic email addresses in the automated test database.
+
+### Environment Configuration
+
+Copy .env.example to .env and configure local credentials.
+
+Required environment variables include:
+
+- DB_USER
+- DB_PASS
+- GOOGLE_CLIENT_ID
+- GOOGLE_CLIENT_SECRET
+- JWT_SECRET
+
+Generate the JWT signing secret using:
+
+```bash
+openssl rand -base64 32
+```
+
+Store the generated value securely in the local .env file.
+
+Never commit actual credentials to the repository.
+
+### Running the Backend
+
+From the repository root:
+
+```bash
+set -a
+source .env
+set +a
+
+cd backend
+
+./mvnw spring-boot:run
+```
+
+Health endpoint:
+
+`http://localhost:8080/api/health`
+
+Google login initiation endpoint:
+
+`http://localhost:8080/oauth2/authorization/google`
+
+The frontend URL defaults to http://localhost:5173.
+
+### Security Documentation
+
+See:
+
+- [Security Design](docs/SecurityDesign.md)
+- [API Reference](docs/ApiReference.md)
+
+The current configuration supports local academic demonstration. Public deployment requires HTTPS and secure cookie configuration.
 
 ## Backend Functionality
 
