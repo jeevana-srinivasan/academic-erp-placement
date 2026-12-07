@@ -1,165 +1,422 @@
+# Academic ERP — Placement Student Selection
 
-# Academic ERP - Placement Student Selection
+## 1. Project Overview
 
-## Overview
+This project implements Use Case 8.6 of the Academic ERP system.
 
-This project implements Use Case 8.6: Placement Student Selection
-from the Academic ERP system.
+The application allows authorized employees of the Outreach Department to log in, view organisation placement offers, identify eligible students and applicants, filter students based on academic criteria, and select students for specific placement offers.
 
-The application allows employees of the Outreach Department
-to view organisation placement offers, identify eligible
-students, view applicants, filter students based on academic
-criteria, and select students for placement offers.
+The application also provides an administrator interface for managing employee access.
 
-## Project Objectives
+## 2. Project Scope
 
-- Implement a full-stack web application for placement selection.
-- Follow a layered backend architecture.
-- Use a relational database based on the Academic ERP UML.
-- Implement Google OAuth authentication and role-based access control.
-- Provide proper validation and exception handling.
+The implementation focuses on the following requirements:
 
-## Core Functionality
-
-- Google OAuth login.
-- Admin and Normal User roles.
-- JWT-based API authentication and role-based authorization.
-- Token expiration and revocation.
-- Outreach Department authorization.
-- View organisation placement offers.
-- View eligible students and applicants.
-- Filter by CGPA, domain and specialisation.
-- Search students by name or roll number.
+- Allow authorized Outreach employees to authenticate.
+- View all organisation placement offers.
+- View academically eligible students and students who have applied.
+- Filter students based on grade, specialisation, domain and additional academic criteria.
+- View detailed student information and submitted CVs.
 - Select eligible applicants for placement offers.
-- Validate placement intake and prevent duplicate selections.
+- Enforce placement capacity and prevent multiple final placements.
+- Support Administrator and Normal User roles.
 
-## Technology Stack
+Supporting organisation, placement, student and application records are populated using synthetic database seed scripts.
+
+Other Academic ERP use cases, including creating placement offers and submitting student applications, are outside the selected project scope.
+
+## 3. Implemented Features
+
+### Authentication and Authorization
+
+- Google OAuth 2.0 and OpenID Connect authentication.
+- Administrator and Normal User roles.
+- JWT-based application authentication.
+- HttpOnly authentication cookies.
+- CSRF protection for modifying requests.
+- Employee registration and department validation.
+- Google identity association.
+- Authentication-token expiration and revocation.
+- Secure logout.
+- Backend-enforced role-based access control.
+
+### Placement Dashboard
+
+- View all available organisation placement offers.
+- View placement intake, selected count and remaining positions.
+- View eligible student and applicant counts.
+- Search by organisation or placement profile.
+- Filter offers by availability.
+- Sort placement offers.
+- View detailed placement eligibility criteria.
+
+### Student Filtering and Selection
+
+- View all relevant students, eligible students and applicants.
+- Search students by name or roll number.
+- Filter by minimum and maximum CGPA.
+- Filter by academic domain and specialisation.
+- Filter by graduation year.
+- Filter by academic eligibility, application status and placement status.
+- View student details and eligibility assessment.
+- Retrieve and display PDF CVs through authenticated endpoints.
+- Confirm student selection.
+- Prevent selection of ineligible, non-applied or already-placed students.
+- Prevent selection when placement intake is full.
+- Automatically update competing pending applications.
+- Refresh placement and student information after successful selection.
+
+### Administrator Employee Management
+
+- View registered employee records.
+- View employee access and Google identity-linking status.
+- Search employees by name, email or department.
+- Filter employees by role and access status.
+- Enable and disable authorized employee access.
+- Prevent administrator self-disable.
+- Prevent unauthorized department access.
+- Revoke existing authentication tokens when employee access changes.
+
+### Usability and Validation
+
+- Responsive desktop and mobile layouts.
+- Keyboard navigation and accessible modal dialogs.
+- Loading, empty and error states.
+- Input validation and structured exception handling.
+- Explicit confirmation for modifying operations.
+- Protection against repeated frontend submissions.
+- Retry functionality for failed read operations.
+
+## 4. Technology Stack
 
 | Layer | Technology |
 |---|---|
-| Frontend | React, Vite, JavaScript, CSS |
-| Backend | Spring Boot, Java 17 |
+| Frontend | React, JavaScript, Vite, CSS |
+| Navigation | React Router |
+| State Management | React Context and React Hooks |
+| Backend | Spring Boot 4.2.0, Java 17 |
+| REST APIs | Spring MVC |
 | Database | PostgreSQL |
 | ORM | Spring Data JPA, Hibernate |
-| Authentication | Google OAuth 2.0, JWT, Spring Security |
+| Authentication | Google OAuth 2.0, OpenID Connect, JWT |
+| Authorization | Spring Security |
+| Backend Testing | JUnit, Mockito, Spring Boot Test, MockMvc |
+| Frontend Testing | Vitest, React Testing Library |
+| Static Analysis | ESLint |
 | Build Tools | Maven, npm |
 | Version Control | Git, GitHub |
-| Backend IDE | IntelliJ IDEA |
-| Frontend IDE | Visual Studio Code |
 
-## Project Structure
+Exact Java dependency versions are managed by backend/pom.xml.
 
+Exact frontend dependency versions are recorded in frontend/package-lock.json.
+
+## 5. Application Architecture
+
+The application follows a layered architecture with separation of presentation, HTTP communication, business logic, security and database access.
+
+```text
+React Frontend
+      |
+      | HTTP / JSON / PDF
+      |
+Vite Development Proxy
+      |
+Spring Boot Security Filter Chains
+      |
+REST Controllers
+      |
+Service Layer
+      |
+Repository Layer
+      |
+PostgreSQL Database
+```
+
+Google acts as the external identity provider during authentication.
+
+Spring Boot validates employee identity, issues application JWTs and independently enforces authentication, authorization and business rules.
+
+The frontend communicates with the backend through a centralized API client.
+
+## 6. Project Structure
+
+```text
 academic-erp-placement/
-- backend/   - Spring Boot application
-- frontend/  - React application
-- database/  - PostgreSQL scripts
-- docs/      - Design diagrams and documentation
+├── backend/
+│   ├── src/main/
+│   ├── src/test/
+│   ├── demo-cvs/
+│   ├── pom.xml
+│   └── mvnw
+├── frontend/
+│   ├── src/
+│   │   ├── api/
+│   │   ├── components/
+│   │   ├── context/
+│   │   ├── hooks/
+│   │   ├── pages/
+│   │   ├── routes/
+│   │   ├── styles/
+│   │   ├── utils/
+│   │   └── test/
+│   ├── package.json
+│   ├── package-lock.json
+│   └── vite.config.js
+├── database/
+├── docs/
+├── scripts/
+├── .env.example
+├── .gitignore
+└── README.md
+```
 
-## Project Scope
+## 7. Application Roles
 
-The project focuses on Use Case 8.6 of the Academic ERP.
+| Functionality | Administrator | Normal User |
+|---|---|---|
+| Google authentication | Allowed | Allowed |
+| View placement offers | Allowed | Allowed |
+| View eligible students and applicants | Allowed | Allowed |
+| Apply student filters | Allowed | Allowed |
+| View student details and CVs | Allowed | Allowed |
+| Select students | Allowed | Allowed |
+| View employee records | Allowed | Denied |
+| Enable or disable employee access | Allowed | Denied |
 
-Supporting organisation, placement, student and application
-data will be populated through database scripts.
+Normal Users must belong to the authorized Outreach Department.
 
-Other Academic ERP use cases are outside the project scope.
+Frontend route restrictions improve usability, while Spring Security provides actual authorization enforcement.
 
-## Deliverables
+## 8. Prerequisites
 
-1. Full-stack software implementation.
-2. Database design documentation:
-   - Conceptual design using a UML class diagram.
-   - Logical design using object-relational mapping.
-   - Implementation design using SQL scripts.
-3. Individual demonstration covering:
-   - Normal workflow.
-   - Exception workflow.
-   - Google OAuth and role-based access control.
-   - Knowledge of application implementation.
+Install the following before configuring the application:
 
-## Backend Setup
+- Git.
+- Java Development Kit 17.
+- PostgreSQL and the psql command-line client.
+- Node.js and npm compatible with the committed frontend dependencies.
+- OpenSSL.
+- A Google Cloud project with configured OAuth credentials.
+- A Bash-compatible terminal.
 
-The backend is a Maven-based Spring Boot application using Java 17, Spring MVC, Spring Data JPA, PostgreSQL and Spring Security.
+The Maven Wrapper is included in the repository, so a separate Maven installation is not required.
 
-### Prerequisites
+If using IntelliJ IDEA, enable Lombok annotation processing where necessary.
 
-- Java 17
-- PostgreSQL
-- Configured project database
-- Bash-compatible local `.env` file
-- Lombok annotation processing enabled in the IDE.
+## 9. Installation and Configuration
 
-### Database Initialization
+### 9.1 Clone the Repository
 
-The database schema is managed explicitly using the SQL scripts in the `database/` directory.
+```bash
+git clone https://github.com/jeevana-srinivasan/academic-erp-placement.git
 
-Execute these scripts in order on a newly created, empty project database:
+cd academic-erp-placement
+```
 
-1. `database/create_tables.sql`
-2. `database/alter_tables.sql`
-3. `database/insert_data.sql`
+All commands in the following setup sections assume the repository root as the initial working directory unless otherwise specified.
 
-The verification scripts are available for checking schema integrity and initial seed data.
+### 9.2 Create the PostgreSQL Databases
 
-Hibernate uses `ddl-auto=validate` and does not automatically create or modify the database schema.
+Connect to PostgreSQL using an administrative database account.
 
-### Environment Configuration
+For a typical local Linux PostgreSQL installation:
 
-Create a local `.env` file using the database configuration documented in `.env.example`.
+```bash
+sudo -u postgres psql
+```
 
-Actual credentials must not be committed to version control.
+Create the application role and databases:
 
+```sql
+CREATE ROLE placement_user
+WITH LOGIN PASSWORD 'your_local_password';
 
+CREATE DATABASE academic_erp_placement
+OWNER placement_user;
 
-## Authentication and Security
+CREATE DATABASE academic_erp_placement_test
+OWNER placement_user;
+```
 
-The backend implements Google OpenID Connect authentication, application-specific JWT authentication, role-based access control, CSRF protection and employee token revocation.
+Exit PostgreSQL:
 
-Two application roles are supported:
+```sql
+\q
+```
 
-- ADMIN: placement selection and employee access management.
-- USER: authorized Outreach employee with placement selection access.
+The databases have separate responsibilities:
 
-### Google OAuth Setup
+| Database | Purpose |
+|---|---|
+| academic_erp_placement | Application development and demonstration |
+| academic_erp_placement_test | Automated backend integration testing |
+
+These creation commands are intended for a fresh installation. Do not recreate existing databases or roles unnecessarily.
+
+### 9.3 Initialize the Databases
+
+Execute the following commands from the repository root to initialize both newly created, empty databases:
+
+```bash
+for db in academic_erp_placement academic_erp_placement_test; do
+    for script in create_tables.sql alter_tables.sql insert_data.sql attach_demo_cv.sql; do
+        psql -X \
+            -h localhost \
+            -U placement_user \
+            -d "$db" \
+            -W \
+            -v ON_ERROR_STOP=1 \
+            --single-transaction \
+            -f "database/$script" || exit 1
+    done
+done
+```
+
+The scripts must execute in the following order:
+
+| Script | Purpose |
+|---|---|
+| create_tables.sql | Creates tables, primary keys and basic constraints |
+| alter_tables.sql | Creates foreign keys, relationship constraints and indexes |
+| insert_data.sql | Inserts synthetic seed records |
+| attach_demo_cv.sql | Associates synthetic PDF CVs with student applications |
+
+Do not execute the initialization scripts against an already populated database.
+
+The schema is explicitly managed through SQL scripts. Hibernate uses ddl-auto=validate and does not automatically create or modify the database schema.
+
+### 9.4 Verify Database Initialization
+
+Run the schema and seed verification scripts:
+
+```bash
+for db in academic_erp_placement academic_erp_placement_test; do
+    for script in verify_schema.sql verify_seed_data.sql; do
+        psql -X \
+            -h localhost \
+            -U placement_user \
+            -d "$db" \
+            -W \
+            -v ON_ERROR_STOP=1 \
+            -f "database/$script" || exit 1
+    done
+done
+```
+
+Perform seed verification before replacing the synthetic demonstration employee email addresses with actual Google account email addresses.
+
+The automated test database must retain its original synthetic fixtures.
+
+### 9.5 Configure Google OAuth
 
 1. Create a Google Cloud project.
 2. Configure the Google Auth Platform.
-3. Configure the OAuth audience and test users as required.
-4. Request the openid, email and profile scopes.
-5. Create a Web application OAuth client.
-6. Register the authorized redirect URI:
+3. Configure the OAuth audience and authorized test users as required.
+4. Configure the openid, email and profile scopes.
+5. Create an OAuth client of type Web application.
+6. Register the following authorized redirect URI:
 
-   `http://localhost:8080/login/oauth2/code/google`
+```text
+http://localhost:8080/login/oauth2/code/google
+```
 
-7. Configure GOOGLE_CLIENT_ID and GOOGLE_CLIENT_SECRET in the local .env file.
-8. Generate a random JWT signing secret using OpenSSL.
-9. Configure two distinct authorized Google email addresses for the demonstration Admin and Outreach employee records.
+7. Obtain the Google OAuth client ID and client secret.
+8. Store these values in the local .env file.
 
-Do not replace the synthetic email addresses in the automated test database.
+Use two distinct Google accounts for demonstrating the Administrator and Normal User roles.
 
-### Environment Configuration
+If the OAuth application uses an external testing audience, ensure both accounts are registered as authorized test users.
 
-Copy .env.example to .env and configure local credentials.
+### 9.6 Register Demonstration Employee Accounts
 
-Required environment variables include:
+The seed scripts contain synthetic employee email addresses.
 
-- DB_USER
-- DB_PASS
-- GOOGLE_CLIENT_ID
-- GOOGLE_CLIENT_SECRET
-- JWT_SECRET
+Before the first actual Google login, replace the email addresses for employee 1 and employee 2 in the demonstration database.
 
-Generate the JWT signing secret using:
+Connect to the demonstration database:
+
+```bash
+psql -h localhost \
+    -U placement_user \
+    -d academic_erp_placement \
+    -W
+```
+
+Execute:
+
+```sql
+UPDATE employees
+SET email = 'your-admin@gmail.com'
+WHERE employee_id = 1;
+
+UPDATE employees
+SET email = 'your-outreach@gmail.com'
+WHERE employee_id = 2;
+```
+
+Replace the example email addresses with the actual, distinct Google accounts used for demonstration.
+
+Employee 1 is the Administrator.
+
+Employee 2 is the authorized Outreach Normal User.
+
+Use normalized lowercase email addresses.
+
+These instructions apply to freshly initialized employee records before their Google identities have been linked.
+
+Do not overwrite the identity information of previously linked employee accounts without an appropriate administrative identity-verification process.
+
+Do not modify the synthetic employee email addresses in academic_erp_placement_test.
+
+Do not commit actual demonstration account details to the repository.
+
+### 9.7 Configure Environment Variables
+
+From the repository root:
+
+```bash
+cp .env.example .env
+
+chmod 600 .env
+```
+
+Generate a secure random JWT signing secret:
 
 ```bash
 openssl rand -base64 32
 ```
 
-Store the generated value securely in the local .env file.
+Edit the local .env file and configure the following variables:
 
-Never commit actual credentials to the repository.
+| Variable | Purpose |
+|---|---|
+| DB_HOST | PostgreSQL hostname |
+| DB_PORT | PostgreSQL port |
+| DB_NAME | Demonstration database name |
+| DB_USER | PostgreSQL username |
+| DB_PASS | PostgreSQL password |
+| GOOGLE_CLIENT_ID | Google OAuth client ID |
+| GOOGLE_CLIENT_SECRET | Google OAuth client secret |
+| JWT_SECRET | Base64-encoded JWT signing secret |
+| JWT_EXPIRATION_MS | Application token lifetime |
+| JWT_ISSUER | Application JWT issuer |
+| JWT_AUDIENCE | Application JWT audience |
+| JWT_COOKIE_SECURE | Secure-cookie configuration |
+| FRONTEND_URL | Frontend application URL |
+| SHOW_SQL | Hibernate SQL logging |
+| CV_DIRECTORY | Local synthetic CV storage directory |
 
-### Running the Backend
+The default JWT lifetime is 30 minutes.
+
+The default local frontend URL is http://localhost:5173.
+
+The default CV directory is demo-cvs, relative to the backend working directory.
+
+JWT_COOKIE_SECURE is disabled for the local HTTP demonstration and must be enabled in an appropriately configured HTTPS deployment.
+
+Never commit actual passwords, OAuth credentials, JWT signing secrets or the local .env file.
+
+### 9.8 Start the Backend
 
 From the repository root:
 
@@ -173,186 +430,374 @@ cd backend
 ./mvnw spring-boot:run
 ```
 
-Health endpoint:
+The Spring Boot backend runs at:
 
-`http://localhost:8080/api/health`
+```text
+http://localhost:8080
+```
 
-Google login initiation endpoint:
-
-`http://localhost:8080/oauth2/authorization/google`
-
-The frontend URL defaults to http://localhost:5173.
-
-### Security Documentation
-
-See:
-
-- [Security Design](docs/SecurityDesign.md)
-- [API Reference](docs/ApiReference.md)
-
-The current configuration supports local academic demonstration. Public deployment requires HTTPS and secure cookie configuration.
-
-## Backend Functionality
-
-The backend currently implements the Academic ERP Placement Student Selection use case, including:
-
-- Placement offer summaries and detailed academic restrictions.
-- Academic eligibility evaluation.
-- Eligible student and applicant views.
-- Student search and filtering.
-- Transactional student selection.
-- Pessimistic locking and concurrent selection protection.
-- Automatic updates to other pending applications.
-- PDF CV retrieval.
-- Request validation and standardized exception handling.
-- REST controllers and automated HTTP integration tests.
-
-See [API Reference](docs/ApiReference.md) for the REST API contract.
-
-## Synthetic CV Documents
-
-The repository contains synthetic demonstration CVs in `backend/demo-cvs/`.
-
-After creating and populating either database, execute:
+Verify the health endpoint:
 
 ```bash
-psql -X \
-    -h localhost \
-    -U placement_user \
-    -d academic_erp_placement \
-    -W \
-    -v ON_ERROR_STOP=1 \
-    --single-transaction \
-    -f database/attach_demo_cv.sql
+curl -i http://localhost:8080/api/health
 ```
 
-The same script must also be executed against `academic_erp_placement_test` when initializing the test database.
+Expected HTTP status: 200.
 
-The CV files can optionally be regenerated using `scripts/generate_demo_cvs.py` with Python and ReportLab installed.
+The Google authentication initiation endpoint is:
 
-Only synthetic demonstration CVs are committed to this repository. Real student CVs must not be committed.
-
-## Automated Testing
-
-Create a separate PostgreSQL database:
-
-```sql
-CREATE DATABASE academic_erp_placement_test
-OWNER placement_user;
+```text
+http://localhost:8080/oauth2/authorization/google
 ```
 
-Initialize the test database using the following SQL scripts in order:
+### 9.9 Start the Frontend
 
-1. `database/create_tables.sql`
-2. `database/alter_tables.sql`
-3. `database/insert_data.sql`
-4. `database/attach_demo_cv.sql`
-
-Use `database/verify_seed_data.sql` to verify initialization.
-
-Spring integration tests use the test profile and the isolated test database.
-
-To run the complete test suite from the repository root:
-
-```bash
-set -a
-source .env
-set +a
-
-cd backend
-
-./mvnw clean test
-```
-
-To build the backend:
-
-```bash
-./mvnw clean package
-```
-
-The test database must retain the expected synthetic fixture records. Do not enable parallel execution of independent integration test classes using the shared fixture database.
-
-## Current Security Status
-
-The placement business APIs are implemented.
-
-The normal application retains its preliminary security configuration. Full Google OAuth, JWT authentication and employee role-based authorization are the next implementation milestone.
-
-MockMvc HTTP integration tests use a restricted test-only security configuration that is not included in the production artifact.
-
-## Frontend Setup and Execution
-
-The React frontend is located in the frontend/ directory.
-
-### Start the Backend
+Open a separate terminal.
 
 From the repository root:
-
-```bash
-set -a
-source .env
-set +a
-
-cd backend
-./mvnw spring-boot:run
-```
-
-The backend runs at http://localhost:8080.
-
-The root .env file contains local backend configuration and must not be committed.
-
-### Start the Frontend
-
-Open a separate terminal from the repository root:
 
 ```bash
 cd frontend
+
 npm ci
+
 npm run dev
 ```
 
-The frontend runs at http://localhost:5173.
+Open the application in a browser:
 
-The Vite development server forwards /api requests to the Spring Boot backend.
+```text
+http://localhost:5173
+```
 
-### Access the Application
+The Vite development server proxies /api requests to the Spring Boot backend at localhost:8080.
 
-Open http://localhost:5173 in a browser and sign in using a registered Google employee account.
+The optional VITE_GOOGLE_LOGIN_URL frontend environment variable can override the public Google authentication initiation endpoint.
 
-The Administrator account can access:
+No private credentials should be placed in frontend environment variables.
 
-- Placement dashboard
-- Offer details
-- Student filtering and selection
-- Student details and CVs
-- Employee access management
+### 9.10 Access the Application
 
-The authorized Outreach Normal User account can access placement functionality but cannot access employee administration.
+Sign in using one of the configured Google accounts.
 
-Use separate browser profiles or a regular browser window and a private browser window when demonstrating both roles simultaneously.
+Use separate browser profiles or a normal browser window and a private browser window to demonstrate both roles simultaneously.
 
-### Frontend Verification
+The Administrator can access placement selection and employee access management.
 
-From the frontend directory:
+The Normal User can access placement selection but cannot access administrator operations.
+
+## 10. Database Design
+
+The database contains nine relevant relations:
+
+| Relation | Responsibility |
+|---|---|
+| departments | Employee department information |
+| employees | Employee identity and application access |
+| domains | Academic programme and batch |
+| specialisation | Academic specialisation |
+| organisations | Recruiting organisations |
+| placement | Placement offers and intake |
+| students | Student information and final placement |
+| placement_filter | Domain and specialisation restrictions |
+| placement_student | Applications, CV references and selection status |
+
+The database design contains nine primary keys and ten foreign keys.
+
+Integrity mechanisms include:
+
+- Primary-key and foreign-key constraints.
+- NOT NULL and UNIQUE constraints.
+- CHECK constraints.
+- Composite uniqueness constraints.
+- Partial unique index preventing multiple selected applications for one student.
+- Explicit restrictive foreign-key deletion policies.
+- Identity-generated identifiers.
+- Transactional enforcement of cross-table business rules.
+
+The conceptual class diagram, logical schema and object-relational mapping are documented in the docs directory and the separate database-design submission PDF.
+
+## 11. Business Rules
+
+A student is academically eligible when all applicable placement eligibility requirements are satisfied.
+
+Multiple allowed values within a domain or specialisation criterion are combined using OR.
+
+Different eligibility criteria are combined using AND.
+
+A student may be selected only when:
+
+- The student is academically eligible.
+- The student has applied for the placement offer.
+- The application has APPLIED status.
+- The student does not already have a final placement.
+- The placement has remaining intake.
+
+Successful selection executes within a single transaction:
+
+1. Lock the relevant placement and student records.
+2. Revalidate eligibility, application status and available intake.
+3. Mark the selected application as SELECTED.
+4. Update the student's final placement.
+5. Mark other pending applications as NOT_SELECTED.
+6. Commit the transaction.
+
+Pessimistic locking and database constraints protect against concurrent conflicting selections.
+
+## 12. REST API Overview
+
+| Method | Endpoint | Access |
+|---|---|---|
+| GET | /api/health | Public |
+| GET | /api/auth/me | Authenticated |
+| GET | /api/auth/csrf | Authenticated |
+| POST | /api/auth/logout | Authenticated |
+| GET | /api/placements | ADMIN, USER |
+| GET | /api/placements/{placementId} | ADMIN, USER |
+| GET | /api/placements/{placementId}/students | ADMIN, USER |
+| GET | /api/placements/{placementId}/students/{studentId} | ADMIN, USER |
+| GET | /api/placements/{placementId}/students/{studentId}/cv | ADMIN, USER |
+| POST | /api/placements/{placementId}/select | ADMIN, USER |
+| GET | /api/domains | ADMIN, USER |
+| GET | /api/specialisations | ADMIN, USER |
+| GET | /api/admin/employees | ADMIN |
+| PATCH | /api/admin/employees/{employeeId}/access | ADMIN |
+
+Modifying endpoints require valid authentication and CSRF protection.
+
+See [API Reference](docs/ApiReference.md) for complete request and response contracts.
+
+## 13. Synthetic Demonstration Data
+
+The initial database contains:
+
+| Record | Count |
+|---|---:|
+| Departments | 3 |
+| Employees | 5 |
+| Academic domains | 4 |
+| Specialisations | 3 |
+| Organisations | 5 |
+| Placement offers | 7 |
+| Students | 15 |
+| Initially placed students | 2 |
+| Total placement intake | 22 |
+| Remaining placement intake | 20 |
+
+Synthetic PDF CVs are available in backend/demo-cvs/.
+
+The database/attach_demo_cv.sql script associates these files with the corresponding applications.
+
+The CVs can optionally be regenerated using scripts/generate_demo_cvs.py with Python and ReportLab installed.
+
+Only synthetic demonstration CVs are committed. Real student CVs and personal employee information must not be committed.
+
+## 14. Automated Testing
+
+### 14.1 Backend Tests
+
+The backend tests use the dedicated academic_erp_placement_test database.
+
+Ensure the test database is initialized with the required synthetic seed records and CV associations.
+
+From the repository root:
 
 ```bash
+set -a
+source .env
+set +a
+
+cd backend
+
+./mvnw clean verify
+```
+
+The backend tests cover:
+
+- Entity and repository behaviour.
+- Academic eligibility evaluation.
+- Placement and student APIs.
+- Input validation and exception handling.
+- Student-selection business rules.
+- Transaction commit and rollback.
+- Concurrent student selection.
+- Google identity verification.
+- JWT validation.
+- CSRF protection.
+- Role-based authorization.
+- Employee access management.
+- Token revocation.
+
+The test profile uses synthetic authentication configuration rather than requiring actual Google login during automated testing.
+
+Do not enable parallel execution of independent integration test classes sharing the same fixture database.
+
+### 14.2 Frontend Tests
+
+From the repository root:
+
+```bash
+cd frontend
+
 npm ci
+
 npm test
+
 npm run lint
+
 npm run build
 ```
 
-The frontend tests use mocked APIs and do not require the running Spring Boot backend.
+Frontend tests use mocked API responses and synthetic fixtures. They do not require a running Spring Boot backend.
 
-Actual integration testing requires the configured backend, PostgreSQL database and Google OAuth credentials.
+The tests cover:
 
-### Frontend Documentation
+- Centralized API communication.
+- Authentication context and protected routes.
+- Asynchronous data loading and obsolete-response handling.
+- Placement dashboard and offer details.
+- Student filtering and selection.
+- Student details and PDF CV retrieval.
+- PDF object-URL cleanup.
+- Employee access management.
+- Repeated-submission protection.
+- Error handling and retry behaviour.
 
-See:
+### 14.3 Verified Test Results
 
-- frontend/README.md
-- docs/FrontendDesign.md
+The following results were recorded during the completed frontend and backend regression verification:
 
-The current local demonstration uses the Vite development server. The production build generates static assets and requires an appropriate production API-routing and authentication configuration.
+| Verification | Result |
+|---|---|
+| Backend automated tests | 288 passed |
+| Frontend automated tests | 91 passed |
+| Total automated tests | 379 passed |
+| ESLint | Passed |
+| Production frontend build | Passed |
+| Database schema verification | Passed |
+| Database seed verification | Passed |
+| Google login for both roles | Verified |
+| Student selection and database persistence | Verified |
+| Employee access changes and token revocation | Verified |
+
+Actual Google authentication and database persistence were additionally verified through controlled manual browser integration testing.
+
+## 15. Demonstration Workflows
+
+### Normal Workflow
+
+1. Authenticate using the authorized Outreach employee Google account.
+2. View the placement dashboard.
+3. Open a placement offer.
+4. View eligible students and applicants.
+5. Apply academic filters.
+6. Inspect student details and CVs.
+7. Select an eligible applicant.
+8. Verify the updated placement intake and application status.
+
+### Administrator Workflow
+
+1. Authenticate using the Administrator Google account.
+2. Open Employee Access Management.
+3. View and filter employee records.
+4. Disable an authorized Outreach employee.
+5. Verify that the employee's existing authentication is rejected on a subsequent protected request.
+6. Re-enable the employee.
+7. Verify that previously revoked JWTs remain invalid.
+8. Authenticate again to obtain a new valid JWT.
+
+### Exception Workflow
+
+The application supports controlled handling of scenarios including:
+
+- Unauthenticated access.
+- Unauthorized administrator access.
+- Disabled employee login.
+- Missing or invalid CSRF tokens.
+- Invalid student filters.
+- Missing placement or student records.
+- Selection of an ineligible student.
+- Selection of a student who has not applied.
+- Selection of an already-placed student.
+- Selection when placement intake is full.
+- Administrator self-disable.
+- Unauthorized department access updates.
+
+Expected client and business-rule failures are handled using structured HTTP responses and appropriate frontend feedback.
+
+## 16. Application Security
+
+The backend implements Google OpenID Connect, signed application JWTs, HttpOnly cookies, CSRF protection and role-based authorization.
+
+Employee access, role, department and token version are independently validated.
+
+Disabling an employee or logging out invalidates previously issued application JWTs through token-version changes.
+
+The frontend does not store JWTs in localStorage or sessionStorage.
+
+Credentials are supplied through environment variables and are excluded from version control.
+
+The application uses a local academic demonstration configuration. Public production deployment requires additional security and operational controls.
+
+## 17. Project Documentation
+
+### Design Documentation
+
+- [Requirements](docs/Requirements.md)
+- [Business Rules](docs/BusinessRules.md)
+- [Conceptual Design](docs/ConceptualDesign.md)
+- [Logical Database Design](docs/LogicalDesign.md)
+- [Application Design](docs/ApplicationDesign.md)
+- [Exception Handling](docs/ExceptionHandling.md)
+- [Security Design](docs/SecurityDesign.md)
+- [Frontend Design](docs/FrontendDesign.md)
+- [REST API Reference](docs/ApiReference.md)
+- [Frontend Setup](frontend/README.md)
+
+### Database Scripts
+
+- [Table Creation](database/create_tables.sql)
+- [Foreign Keys, Constraints and Indexes](database/alter_tables.sql)
+- [Synthetic Seed Data](database/insert_data.sql)
+- [Schema Verification](database/verify_schema.sql)
+- [Seed Data Verification](database/verify_seed_data.sql)
+- [Synthetic CV Association](database/attach_demo_cv.sql)
+
+## 18. Deliverables
+
+### Deliverable 1 — Software Implementation
+
+Complete React frontend, Spring Boot backend, PostgreSQL database, Google OAuth authentication, role-based authorization, validation and exception handling.
+
+### Deliverable 2 — Database Design
+
+A separate single PDF containing:
+
+- Conceptual design using the relevant UML classes.
+- Logical design using object-relational mapping.
+- Implementation design using database creation, alteration and insertion scripts.
+
+### Deliverable 3 — Individual Demonstration
+
+Demonstration of normal workflows, exception workflows, authentication, authorization, database persistence and knowledge of application implementation and modification.
+
+## 19. Known Limitations
+
+- The application is intended for a local academic demonstration.
+- Unrelated Academic ERP use cases are outside the project scope.
+- Organisation offers and student applications are populated through synthetic seed data.
+- Application-level reversal of finalized student selection is not implemented.
+- Authentication revocation takes effect on subsequent protected requests rather than through instant browser notifications.
+- First-time Google identity linking is intended for the controlled Gmail demonstration accounts. Additional email-ownership authority validation is required before supporting broader externally hosted identities.
+- Production HTTPS deployment, distributed rate limiting, signing-key rotation and persistent security auditing require additional configuration and development.
+- Real-world PDF malware scanning and formal accessibility certification are outside the current implementation.
+
+## 20. Implementation Status
+
+The selected placement student-selection use case and supporting administrator functionality have been implemented and verified.
+
+The repository contains the application source code, database scripts, automated tests and technical design documentation.
+
+The project is prepared for local academic demonstration and evaluation.
 
 
