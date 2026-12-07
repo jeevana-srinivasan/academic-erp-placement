@@ -1,0 +1,260 @@
+
+/* ========================================================
+   Login page
+   ======================================================== */
+
+.login-page {
+    display: grid;
+
+    grid-template-columns: 1fr 1fr;
+
+    min-height: 100vh;
+}
+
+
+/* Left brand panel */
+
+.login-brand-panel {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+
+    gap: 44px;
+
+    padding: clamp(32px, 5vw, 80px);
+
+    background:
+        linear-gradient(
+            145deg,
+            #142d4e,
+            #1c4270
+        );
+
+    color: white;
+}
+
+.login-brand {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+}
+
+.login-brand h1 {
+    font-size: 1.8rem;
+}
+
+.login-brand p {
+    margin-top: 4px;
+
+    font-size: 0.92rem;
+
+    color: #c6d8ee;
+}
+
+.login-intro {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+
+    max-width: 500px;
+}
+
+.login-intro .eyebrow {
+    color: #a5c7f4;
+}
+
+.login-intro h2 {
+    font-size: clamp(2rem, 3.3vw, 3.2rem);
+
+    line-height: 1.2;
+
+    letter-spacing: -0.04em;
+}
+
+.login-intro > p:last-child {
+    color: #d1deee;
+
+    font-size: 1rem;
+
+    line-height: 1.8;
+}
+
+.login-features {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+}
+
+.login-features > div {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+
+    color: #e2ecfa;
+
+    font-size: 0.95rem;
+}
+
+.login-features svg {
+    color: #a5c7f4;
+
+    flex-shrink: 0;
+}
+
+.login-brand-footer {
+    color: #b8c9df;
+
+    font-size: 0.8rem;
+}
+
+
+/* Right authentication panel */
+
+.login-form-panel {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    padding: 32px;
+
+    background: var(--color-surface);
+}
+
+.login-form-card {
+    display: flex;
+    flex-direction: column;
+
+    gap: 20px;
+
+    width: 100%;
+
+    max-width: 410px;
+}
+
+.login-form-card h2 {
+    font-size: 2rem;
+
+    letter-spacing: -0.035em;
+}
+
+.login-form-card p {
+    line-height: 1.6;
+}
+
+.login-shield {
+    display: grid;
+    place-items: center;
+
+    width: 66px;
+    height: 66px;
+
+    color: var(--color-accent);
+
+    background: #e8f0fc;
+
+    border-radius: 16px;
+}
+
+
+/* Google sign-in */
+
+.google-login-button {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    gap: 12px;
+
+    width: 100%;
+
+    min-height: 52px;
+
+    padding: 14px 18px;
+
+    border: 1px solid var(--color-border);
+
+    border-radius: var(--radius-md);
+
+    background: white;
+
+    color: #26364a;
+
+    font-weight: 600;
+
+    text-decoration: none;
+
+    transition: background var(--transition);
+}
+
+.google-login-button:hover {
+    background: #f8fafc;
+
+    border-color: #aebed2;
+
+    text-decoration: none;
+}
+
+
+/* Access note and help */
+
+.login-access-note {
+    display: flex;
+    align-items: flex-start;
+
+    gap: 10px;
+
+    padding: 14px;
+
+    background: var(--color-success-bg);
+
+    color: var(--color-success);
+
+    border-radius: var(--radius-sm);
+
+    font-size: 0.83rem;
+}
+
+.login-access-note svg {
+    flex-shrink: 0;
+
+    margin-top: 2px;
+}
+
+.login-help {
+    padding-top: 20px;
+
+    border-top: 1px solid var(--color-border);
+
+    font-size: 0.84rem;
+
+    color: var(--color-muted);
+}
+
+
+/* Smaller screens */
+
+@media (max-width: 800px) {
+
+    .login-page {
+        grid-template-columns: 1fr;
+    }
+
+    .login-brand-panel {
+        padding: 32px;
+
+        gap: 24px;
+    }
+
+    .login-intro h2 {
+        font-size: 1.8rem;
+    }
+
+    .login-features,
+    .login-brand-footer {
+        display: none;
+    }
+
+    .login-form-panel {
+        padding: 40px 24px;
+    }
+}

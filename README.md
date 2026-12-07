@@ -109,45 +109,7 @@ Create a local `.env` file using the database configuration documented in `.env.
 
 Actual credentials must not be committed to version control.
 
-### Run the Backend
 
-From the repository root:
-
-```bash
-set -a
-source .env
-set +a
-
-cd backend
-chmod +x mvnw
-./mvnw spring-boot:run
-```
-
-The backend runs at `http://localhost:8080`.
-
-### Verify Backend Health
-
-```bash
-curl -i http://localhost:8080/api/health
-```
-
-Expected response:
-
-```json
-{
-    "status": "UP",
-    "database": "CONNECTED"
-}
-```
-
-### Build and Test
-
-With the required database environment variables exported, execute from the backend directory:
-
-```bash
-./mvnw clean test
-./mvnw clean package
-```
 
 ## Authentication and Security
 
@@ -317,4 +279,80 @@ The placement business APIs are implemented.
 The normal application retains its preliminary security configuration. Full Google OAuth, JWT authentication and employee role-based authorization are the next implementation milestone.
 
 MockMvc HTTP integration tests use a restricted test-only security configuration that is not included in the production artifact.
+
+## Frontend Setup and Execution
+
+The React frontend is located in the frontend/ directory.
+
+### Start the Backend
+
+From the repository root:
+
+```bash
+set -a
+source .env
+set +a
+
+cd backend
+./mvnw spring-boot:run
+```
+
+The backend runs at http://localhost:8080.
+
+The root .env file contains local backend configuration and must not be committed.
+
+### Start the Frontend
+
+Open a separate terminal from the repository root:
+
+```bash
+cd frontend
+npm ci
+npm run dev
+```
+
+The frontend runs at http://localhost:5173.
+
+The Vite development server forwards /api requests to the Spring Boot backend.
+
+### Access the Application
+
+Open http://localhost:5173 in a browser and sign in using a registered Google employee account.
+
+The Administrator account can access:
+
+- Placement dashboard
+- Offer details
+- Student filtering and selection
+- Student details and CVs
+- Employee access management
+
+The authorized Outreach Normal User account can access placement functionality but cannot access employee administration.
+
+Use separate browser profiles or a regular browser window and a private browser window when demonstrating both roles simultaneously.
+
+### Frontend Verification
+
+From the frontend directory:
+
+```bash
+npm ci
+npm test
+npm run lint
+npm run build
+```
+
+The frontend tests use mocked APIs and do not require the running Spring Boot backend.
+
+Actual integration testing requires the configured backend, PostgreSQL database and Google OAuth credentials.
+
+### Frontend Documentation
+
+See:
+
+- frontend/README.md
+- docs/FrontendDesign.md
+
+The current local demonstration uses the Vite development server. The production build generates static assets and requires an appropriate production API-routing and authentication configuration.
+
 

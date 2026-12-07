@@ -1,0 +1,232 @@
+
+/* ========================================================
+   Employee management
+   ======================================================== */
+
+.employee-security-note {
+    display: flex;
+    align-items: flex-start;
+
+    gap: 14px;
+    padding: 18px;
+
+    border: 1px solid #bfdbfe;
+    border-radius: var(--radius-md);
+
+    background: #eff6ff;
+    color: #1e40af;
+}
+
+.employee-security-note > svg {
+    flex-shrink: 0;
+}
+
+.employee-security-note strong {
+    font-size: 0.9rem;
+}
+
+.employee-security-note p {
+    margin-top: 6px;
+
+    font-size: 0.83rem;
+    line-height: 1.6;
+}
+
+
+/* Employee toolbar */
+
+.employee-toolbar {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+}
+
+
+/* ========================================================
+   Employee table
+   ======================================================== */
+
+.employee-table-wrapper {
+    width: 100%;
+    min-width: 0;
+
+    overflow-x: auto;
+
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-md);
+
+    background: var(--color-surface);
+}
+
+.employee-table {
+    width: 100%;
+    min-width: 900px;
+
+    border-collapse: collapse;
+
+    font-size: 0.83rem;
+}
+
+.employee-table th {
+    padding: 15px 16px;
+
+    background: #f1f5f9;
+    color: var(--color-muted);
+
+    text-align: left;
+
+    font-size: 0.75rem;
+    font-weight: 700;
+
+    white-space: nowrap;
+}
+
+.employee-table td {
+    padding: 18px 16px;
+
+    border-top: 1px solid var(--color-border);
+
+    vertical-align: top;
+
+    line-height: 1.5;
+}
+
+.employee-table tbody tr:hover {
+    background: #f8fafc;
+}
+
+.employee-record {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+}
+
+.employee-record-avatar {
+    display: grid;
+    place-items: center;
+
+    width: 40px;
+    height: 40px;
+
+    flex-shrink: 0;
+
+    border-radius: 50%;
+
+    background: #e8f0fc;
+    color: var(--color-primary);
+
+    font-weight: 700;
+    font-size: 0.8rem;
+}
+
+.employee-record-info {
+    display: flex;
+    flex-direction: column;
+
+    gap: 5px;
+
+    min-width: 140px;
+    max-width: 260px;
+}
+
+.employee-record-info strong {
+    font-size: 0.88rem;
+}
+
+.employee-record-info > span {
+    color: var(--color-muted);
+
+    font-size: 0.75rem;
+
+    overflow-wrap: anywhere;
+}
+
+.employee-record-info .current-account {
+    color: var(--color-accent);
+    font-weight: 600;
+}
+
+.google-link-status {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+
+    color: var(--color-muted);
+
+    white-space: nowrap;
+}
+
+.google-link-status > svg {
+    flex-shrink: 0;
+}
+
+.employee-table .btn {
+    min-height: 34px;
+    padding: 7px 10px;
+
+    font-size: 0.78rem;
+}
+
+.employee-restriction {
+    max-width: 200px;
+
+    margin-top: 10px;
+
+    color: var(--color-muted);
+
+    font-size: 0.74rem;
+    line-height: 1.5;
+}
+
+
+/* ========================================================
+   Employee access confirmation
+   ======================================================== */
+
+.employee-access-form {
+    display: flex;
+    flex-direction: column;
+
+    gap: 20px;
+}
+
+.employee-access-summary {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+
+    gap: 10px;
+
+    padding: 22px;
+
+    background: #f8fafc;
+
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-md);
+
+    text-align: center;
+}
+
+.employee-access-summary p {
+    font-size: 0.85rem;
+
+    overflow-wrap: anywhere;
+
+    max-width: 100%;
+}
+
+
+@media (max-width: 600px) {
+
+    .employee-security-note {
+        padding: 14px;
+    }
+
+    .employee-toolbar {
+        padding: 14px;
+    }
+
+    .employee-access-summary {
+        padding: 16px;
+    }
+}
