@@ -753,6 +753,7 @@ The application uses a local academic demonstration configuration. Public produc
 - [Frontend Design](docs/FrontendDesign.md)
 - [REST API Reference](docs/ApiReference.md)
 - [Frontend Setup](frontend/README.md)
+- [Database Design Report (PDF)](docs/Database_Design_Report.pdf)
 
 ### Database Scripts
 
